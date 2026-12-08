@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF4EA" />
+  <title>마음챙김 · 오늘의 기분</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FFF4EA;
+      --bg-2: #FFE8D6;
+      --card: #FFFFFF;
+      --ink: #4A3A33;
+      --ink-soft: #8A7568;
+      --line: #F1DFD1;
+      --accent: #F08A5D;
+      --accent-dark: #D96E40;
+      --accent-soft: #FFE3D3;
+      --focus: #F6B26B;
+      --ok: #6FB98F;
+      --err: #D9534F;
+      --radius: 22px;
+      --shadow: 0 10px 30px rgba(170, 110, 70, .12);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Gowun Dodum", "Noto Sans KR", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 0%, #FFE0C7 0, transparent 40%),
+        radial-gradient(circle at 100% 100%, #FDE2E4 0, transparent 45%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      padding: 24px 16px calc(32px + env(safe-area-inset-bottom));
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+
+    header { text-align: center; margin: 8px 0 22px; }
+    .sprout { font-size: 44px; display: inline-block; animation: sway 3.5s ease-in-out infinite; transform-origin: bottom center; }
+    @keyframes sway { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+    h1 { font-family: "Jua", sans-serif; font-weight: 400; font-size: clamp(30px, 5vw, 40px); margin: 6px 0 6px; letter-spacing: -0.5px; }
+    .sub { color: var(--ink-soft); font-size: 17px; margin: 0; }
+    .today { display: inline-block; margin-top: 12px; padding: 6px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 15px; color: var(--ink-soft); }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 18px;
+      border: 1px solid var(--line);
+    }
+    .step { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-family: "Jua", sans-serif; font-weight: 400; font-size: 21px; }
+    .step .num { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-dark); display: grid; place-items: center; font-size: 16px; flex: none; }
+
+    .info-grid { display: grid; grid-template-columns: repeat(3, 1fr) 1.6fr; gap: 12px; }
+    label.field { display: flex; flex-direction: column; gap: 6px; font-size: 15px; color: var(--ink-soft); }
+    select, input[type=text], textarea {
+      font: inherit;
+      font-size: 18px;
+      color: var(--ink);
+      background: #FFFBF7;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      min-height: 52px;
+      width: 100%;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23B08C76' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+      cursor: pointer;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--focus); box-shadow: 0 0 0 4px rgba(246, 178, 107, .25); }
+    .invalid { border-color: var(--err) !important; }
+
+    .moods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .mood {
+      position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      min-height: 120px;
+      padding: 14px 8px;
+      border-radius: 18px;
+      border: 2px solid var(--line);
+      background: #FFFBF7;
+      cursor: pointer;
+      user-select: none;
+      transition: transform .15s, border-color .15s, background .15s, box-shadow .15s;
+    }
+    .mood input { position: absolute; opacity: 0; pointer-events: none; }
+    .mood .emo { font-size: 46px; line-height: 1; transition: transform .2s; }
+    .mood .name { font-family: "Jua", sans-serif; font-size: 19px; }
+    .mood .desc { font-size: 13px; color: var(--ink-soft); }
+    .mood:hover { transform: translateY(-2px); }
+    .mood:has(input:focus-visible) { box-shadow: 0 0 0 4px rgba(246, 178, 107, .45); }
+    .mood:has(input:checked) { border-color: var(--c); background: var(--c-bg); box-shadow: 0 6px 18px var(--c-shadow); }
+    .mood:has(input:checked) .emo { transform: scale(1.15); }
+    .mood:has(input:checked)::after {
+      content: "✓"; position: absolute; top: 8px; right: 10px;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--c); color: #fff; font-size: 14px; display: grid; place-items: center;
+    }
+    .moods.invalid-group .mood { border-color: #F3B6B3; }
+
+    textarea { min-height: 130px; resize: vertical; line-height: 1.6; }
+    .counter { text-align: right; font-size: 14px; color: var(--ink-soft); margin-top: 6px; }
+    .hint { font-size: 14px; color: var(--ink-soft); margin: -6px 0 12px; }
+
+    .remember { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 15px; color: var(--ink-soft); cursor: pointer; }
+    .remember input { width: 22px; height: 22px; accent-color: var(--accent); }
+
+    .send {
+      width: 100%;
+      min-height: 62px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #F7A072, var(--accent));
+      color: #fff;
+      font-family: "Jua", sans-serif;
+      font-size: 22px;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(240, 138, 93, .35);
+      transition: transform .12s, box-shadow .12s, opacity .12s;
+    }
+    .send:hover { transform: translateY(-1px); }
+    .send:active { transform: translateY(1px); box-shadow: 0 5px 12px rgba(240, 138, 93, .3); }
+    .send:disabled { opacity: .7; cursor: wait; }
+    .send .spinner { display: none; width: 20px; height: 20px; border: 3px solid rgba(255,255,255,.5); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -3px; margin-right: 8px; }
+    .send.loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .msg { display: none; margin-top: 14px; padding: 12px 16px; border-radius: 14px; font-size: 16px; }
+    .msg.show { display: block; }
+    .msg.error { background: #FDECEA; color: #9B2C2C; }
+
+    .privacy { text-align: center; font-size: 13px; color: var(--ink-soft); margin-top: 14px; line-height: 1.6; }
+
+    /* 완료 화면 */
+    .done { display: none; text-align: center; padding: 40px 24px; }
+    .done.show { display: block; animation: pop .45s ease-out; }
+    @keyframes pop { from { opacity: 0; transform: scale(.95); } to { opacity: 1; transform: none; } }
+    .done .big { font-size: 80px; line-height: 1; }
+    .done h2 { font-family: "Jua", sans-serif; font-weight: 400; font-size: 30px; margin: 14px 0 8px; }
+    .done p { font-size: 18px; color: var(--ink-soft); line-height: 1.7; margin: 0 auto 24px; max-width: 480px; }
+    .ghost {
+      min-height: 52px; padding: 0 26px; border-radius: 16px; border: 2px solid var(--line);
+      background: #fff; color: var(--ink); font: inherit; font-size: 17px; cursor: pointer;
+    }
+    .ghost:hover { border-color: var(--accent); }
+
+    .confetti { position: fixed; top: -20px; font-size: 26px; pointer-events: none; animation: fall linear forwards; z-index: 50; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(360deg); opacity: .7; } }
+
+    /* 태블릿 세로·작은 화면 */
+    @media (max-width: 640px) {
+      .info-grid { grid-template-columns: repeat(3, 1fr); }
+      .info-grid .name-field { grid-column: 1 / -1; }
+      .moods { grid-template-columns: repeat(2, 1fr); }
+      .card { padding: 20px 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="sprout" aria-hidden="true">🌱</div>
+      <h1>오늘 마음은 어때요?</h1>
+      <p class="sub">솔직한 내 마음을 선생님께 살짝 들려주세요</p>
+      <span class="today" id="today"></span>
+    </header>
+
+    <form id="form" novalidate>
+      <section class="card" aria-labelledby="s1">
+        <h2 class="step" id="s1"><span class="num">1</span>나는 누구일까요?</h2>
+        <div class="info-grid">
+          <label class="field">학년
+            <select id="grade" required><option value="">선택</option></select>
+          </label>
+          <label class="field">반
+            <select id="klass" required><option value="">선택</option></select>
+          </label>
+          <label class="field">번호
+            <select id="number" required><option value="">선택</option></select>
+          </label>
+          <label class="field name-field">이름
+            <input type="text" id="name" maxlength="20" placeholder="이름을 적어주세요" autocomplete="off" required />
+          </label>
+        </div>
+        <label class="remember">
+          <input type="checkbox" id="remember" />
+          이 기기에 내 정보 기억하기 <span style="font-size:13px">(내 크롬북·태블릿일 때만)</span>
+        </label>
+      </section>
+
+      <section class="card" aria-labelledby="s2">
+        <h2 class="step" id="s2"><span class="num">2</span>지금 내 기분은?</h2>
+        <div class="moods" id="moods" role="radiogroup" aria-label="오늘의 기분"></div>
+      </section>
+
+      <section class="card" aria-labelledby="s3">
+        <h2 class="step" id="s3"><span class="num">3</span>왜 그런 기분이 들었나요?</h2>
+        <p class="hint">짧아도 괜찮아요. 선생님만 읽어요 💌</p>
+        <textarea id="reason" maxlength="300" placeholder="예) 아침에 친구가 먼저 인사해줘서 기분이 좋았어요" required></textarea>
+        <div class="counter"><span id="count">0</span> / 300</div>
+      </section>
+
+      <button type="submit" class="send" id="send"><span class="spinner" aria-hidden="true"></span><span id="sendLabel">선생님께 보내기 💌</span></button>
+      <div class="msg error" id="msg" role="alert"></div>
+      <p class="privacy">보낸 내용은 담임 선생님만 볼 수 있어요.<br />힘든 일이 있다면 언제든 선생님을 찾아와도 좋아요.</p>
+    </form>
+
+    <section class="card done" id="done" aria-live="polite">
+      <div class="big" id="doneEmo">🌷</div>
+      <h2 id="doneTitle">잘 전달됐어요!</h2>
+      <p id="doneText"></p>
+      <button type="button" class="ghost" id="again">처음으로 돌아가기</button>
+    </section>
+  </div>
+
+  <script>
+    /* =========================================================
+       ✅ 선생님 설정: Apps Script 웹 앱 URL을 아래에 붙여넣으세요.
+       (README.md의 설정 방법 참고)
+       ========================================================= */
+    const SCRIPT_URL = "여기에_APPS_SCRIPT_웹앱_URL을_붙여넣으세요";
+
+    const MOODS = [
+      { key: "행복해요",   emo: "😄", desc: "신나고 즐거워요",   c: "#F5B83D", bg: "#FFF6DD", msg: "좋은 기분이 하루 종일 이어지길 바라요. 그 웃음, 주변에도 나눠주세요!", fx: ["🌟","😄","✨"] },
+      { key: "편안해요",   emo: "😌", desc: "마음이 차분해요",   c: "#6FB98F", bg: "#E8F6EE", msg: "차분한 마음은 큰 힘이 돼요. 오늘도 편안하게 지내요.", fx: ["🍀","🌿","😌"] },
+      { key: "그저 그래요", emo: "🙂", desc: "평범한 하루예요",   c: "#8FA9C9", bg: "#EAF1F9", msg: "평범한 하루도 소중해요. 작은 즐거움 하나 찾아보는 건 어때요?", fx: ["☁️","🙂","🌤️"] },
+      { key: "피곤해요",   emo: "😪", desc: "힘이 없고 졸려요",  c: "#B49BD6", bg: "#F3EEFA", msg: "많이 지쳤구나. 쉬는 시간엔 물 한 잔 마시고 잠깐 눈을 감아봐요.", fx: ["💤","🌙","⭐"] },
+      { key: "속상해요",   emo: "😢", desc: "슬프거나 우울해요", c: "#6AA5D8", bg: "#E7F1FA", msg: "말해줘서 고마워요. 혼자 끙끙 앓지 말고, 선생님이 곁에 있다는 걸 기억해요.", fx: ["💙","🫧","🤍"] },
+      { key: "화나요",     emo: "😤", desc: "짜증나고 답답해요", c: "#E9776B", bg: "#FDECEA", msg: "그런 날도 있어요. 숨을 크게 세 번 쉬어볼까요? 이야기가 필요하면 언제든 찾아와요.", fx: ["🌈","🫶","🌸"] }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const form = $("form"), moodsEl = $("moods");
+
+    // 날짜
+    $("today").textContent = new Date().toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric", weekday: "long" });
+
+    // 선택지 채우기
+    const fill = (sel, n, unit) => { for (let i = 1; i <= n; i++) sel.add(new Option(i + unit, i)); };
+    fill($("grade"), 3, "학년"); fill($("klass"), 7, "반"); fill($("number"), 32, "번");
+
+    // 기분 카드
+    MOODS.forEach((m, i) => {
+      const lab = document.createElement("label");
+      lab.className = "mood";
+      lab.style.setProperty("--c", m.c);
+      lab.style.setProperty("--c-bg", m.bg);
+      lab.style.setProperty("--c-shadow", m.c + "40");
+      lab.innerHTML = `<input type="radio" name="mood" value="${m.key}" />
+        <span class="emo" aria-hidden="true">${m.emo}</span>
+        <span class="name">${m.key}</span>
+        <span class="desc">${m.desc}</span>`;
+      moodsEl.appendChild(lab);
+    });
+    moodsEl.addEventListener("change", () => moodsEl.classList.remove("invalid-group"));
+
+    // 글자 수
+    $("reason").addEventListener("input", (e) => { $("count").textContent = e.target.value.length; e.target.classList.remove("invalid"); });
+    ["grade","klass","number","name"].forEach(id => $(id).addEventListener("input", () => $(id).classList.remove("invalid")));
+
+    // 기기에 정보 기억 (공용 기기 고려해 기본 꺼짐)
+    const STORE = "maeumchaenggim.student";
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (saved) {
+        $("grade").value = saved.grade; $("klass").value = saved.klass;
+        $("number").value = saved.number; $("name").value = saved.name;
+        $("remember").checked = true;
+      }
+    } catch (e) {}
+
+    function showError(text) { const m = $("msg"); m.textContent = text; m.classList.add("show"); }
+    function clearError() { $("msg").classList.remove("show"); }
+
+    function validate() {
+      let firstBad = null;
+      const mark = (el, bad) => { el.classList.toggle("invalid", bad); if (bad && !firstBad) firstBad = el; };
+      mark($("grade"), !$("grade").value);
+      mark($("klass"), !$("klass").value);
+      mark($("number"), !$("number").value);
+      mark($("name"), !$("name").value.trim());
+      const mood = form.querySelector('input[name="mood"]:checked');
+      if (!mood) { moodsEl.classList.add("invalid-group"); if (!firstBad) firstBad = moodsEl; }
+      mark($("reason"), !$("reason").value.trim());
+      if (firstBad) {
+        firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (firstBad.focus) firstBad.focus({ preventScroll: true });
+        showError(!mood && firstBad === moodsEl ? "오늘의 기분을 하나 골라주세요 🙂" : "빈 칸을 모두 채워주세요 🙂");
+        return null;
+      }
+      return {
+        grade: Number($("grade").value),
+        klass: Number($("klass").value),
+        number: Number($("number").value),
+        name: $("name").value.trim(),
+        mood: mood.value,
+        reason: $("reason").value.trim()
+      };
+    }
+
+    let sending = false;
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (sending) return;
+      clearError();
+      const data = validate();
+      if (!data) return;
+
+      if (!/^https:\/\/script\.google\.com\//.test(SCRIPT_URL)) {
+        showError("아직 선생님이 전송 주소를 설정하지 않았어요. 선생님께 알려주세요!");
+        return;
+      }
+
+      try {
+        if ($("remember").checked) {
+          localStorage.setItem(STORE, JSON.stringify({ grade: data.grade, klass: data.klass, number: data.number, name: data.name }));
+        } else {
+          localStorage.removeItem(STORE);
+        }
+      } catch (e) {}
+
+      sending = true;
+      $("send").disabled = true; $("send").classList.add("loading"); $("sendLabel").textContent = "보내는 중...";
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" }, // CORS 사전요청 없이 전송
+          body: JSON.stringify(data)
+        });
+        const out = await res.json();
+        if (!out.ok) throw new Error(out.error || "저장 실패");
+        showDone(data);
+      } catch (err) {
+        showError("전송하지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요. (" + err.message + ")");
+      } finally {
+        sending = false;
+        $("send").disabled = false; $("send").classList.remove("loading"); $("sendLabel").textContent = "선생님께 보내기 💌";
+      }
+    });
+
+    function showDone(data) {
+      const m = MOODS.find(x => x.key === data.mood) || MOODS[0];
+      $("doneEmo").textContent = m.emo;
+      $("doneTitle").textContent = `${data.name}님, 잘 전달됐어요!`;
+      $("doneText").textContent = m.msg;
+      form.style.display = "none";
+      $("done").classList.add("show");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      confetti(m.fx);
+    }
+
+    function confetti(icons) {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      for (let i = 0; i < 22; i++) {
+        const s = document.createElement("span");
+        s.className = "confetti";
+        s.textContent = icons[i % icons.length];
+        s.style.left = Math.random() * 100 + "vw";
+        s.style.animationDuration = 2.2 + Math.random() * 2 + "s";
+        s.style.animationDelay = Math.random() * .6 + "s";
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 5000);
+      }
+    }
+
+    $("again").addEventListener("click", () => {
+      form.reset();
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORE) || "null");
+        if (saved) { $("grade").value = saved.grade; $("klass").value = saved.klass; $("number").value = saved.number; $("name").value = saved.name; $("remember").checked = true; }
+      } catch (e) {}
+      $("count").textContent = 0;
+      $("done").classList.remove("show");
+      form.style.display = "";
+    });
+  </script>
+</body>
+</html>
