@@ -90,6 +90,12 @@ function getSheet_() {
 }
 
 function initSheet_(sheet) {
+  // 시트 크기가 작으면(예: CSV로 만든 시트) 열·행을 늘림
+  const needCols = HEADERS.length - sheet.getMaxColumns();
+  if (needCols > 0) sheet.insertColumnsAfter(sheet.getMaxColumns(), needCols);
+  const needRows = 1000 - sheet.getMaxRows();
+  if (needRows > 0) sheet.insertRowsAfter(sheet.getMaxRows(), needRows);
+
   sheet.getRange(1, 1, 1, HEADERS.length)
     .setValues([HEADERS])
     .setFontWeight('bold')
