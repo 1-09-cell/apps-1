@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>마음 쉼터 · 상담 신청</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" />
+  <style>
+    :root {
+      --bg: #FDF6EE;
+      --card: #FFFDF9;
+      --ink: #4A3A32;
+      --muted: #9A8478;
+      --line: #EFE2D6;
+      --coral: #E9896A;
+      --coral-dark: #D4704F;
+      --peach: #FCE6D8;
+      --butter: #FFF1C9;
+      --sage: #E3EFDF;
+      --error: #C95345;
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      font-family: "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 0%, #FFE9D6 0, transparent 40%),
+        radial-gradient(circle at 100% 30%, #FFF3D1 0, transparent 35%),
+        radial-gradient(circle at 0% 100%, #F2E8DA 0, transparent 40%),
+        var(--bg);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 32px 18px 60px; }
+
+    header { text-align: center; margin-bottom: 24px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--peach); color: var(--coral-dark);
+      font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 999px;
+    }
+    h1 {
+      font-family: "Gowun Dodum", "Pretendard", sans-serif;
+      font-size: clamp(28px, 6vw, 36px); margin: 14px 0 8px; letter-spacing: -0.5px;
+    }
+    .sub { color: var(--muted); margin: 0; font-size: 15px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 20px rgba(180, 120, 80, 0.07);
+    }
+    .card h2 {
+      font-size: 16px; margin: 0 0 14px; display: flex; align-items: center; gap: 8px;
+    }
+    .step {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--coral); color: #fff; font-size: 13px;
+      display: inline-grid; place-items: center; flex-shrink: 0;
+    }
+
+    label.f { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+
+    select, input[type="text"], input[type="date"], textarea {
+      width: 100%; font: inherit; font-size: 16px; color: var(--ink);
+      background: #fff; border: 1.5px solid var(--line); border-radius: 14px;
+      padding: 12px 14px; outline: none; transition: border-color .15s, box-shadow .15s;
+      -webkit-appearance: none; appearance: none;
+    }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239A8478' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--coral); box-shadow: 0 0 0 4px rgba(233, 137, 106, 0.15);
+    }
+    textarea { min-height: 140px; resize: vertical; line-height: 1.6; }
+    .count { text-align: right; font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+
+    .periods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .period {
+      font: inherit; font-size: 16px; font-weight: 600; color: var(--ink);
+      background: #fff; border: 1.5px solid var(--line); border-radius: 14px;
+      padding: 14px 0; cursor: pointer; transition: all .15s;
+    }
+    .period:hover { border-color: var(--coral); background: #FFF8F3; }
+    .period[aria-pressed="true"] {
+      background: var(--coral); border-color: var(--coral); color: #fff;
+      box-shadow: 0 4px 12px rgba(233, 137, 106, 0.35);
+    }
+
+    .invalid { border-color: var(--error) !important; }
+    .error {
+      display: none; background: #FDECEA; color: var(--error);
+      border-radius: 14px; padding: 12px 14px; font-size: 14px; margin-bottom: 14px;
+    }
+
+    .submit {
+      width: 100%; font: inherit; font-size: 17px; font-weight: 700;
+      color: #fff; background: var(--coral); border: none; border-radius: 16px;
+      padding: 17px; cursor: pointer; transition: background .15s, transform .1s;
+      box-shadow: 0 8px 20px rgba(233, 137, 106, 0.35);
+    }
+    .submit:hover { background: var(--coral-dark); }
+    .submit:active { transform: scale(.99); }
+    .submit:disabled { opacity: .7; cursor: wait; }
+
+    .privacy { text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 14px; }
+
+    /* 완료 화면 */
+    #done { display: none; text-align: center; }
+    #done .icon {
+      width: 84px; height: 84px; margin: 10px auto 16px; border-radius: 50%;
+      background: var(--sage); display: grid; place-items: center; font-size: 40px;
+    }
+    #done h2 { justify-content: center; font-family: "Gowun Dodum", sans-serif; font-size: 22px; }
+    .summary {
+      text-align: left; background: var(--butter); border-radius: 16px;
+      padding: 16px 18px; margin: 18px 0; font-size: 15px;
+    }
+    .summary div { display: flex; gap: 10px; padding: 3px 0; }
+    .summary b { width: 72px; flex-shrink: 0; color: var(--muted); font-weight: 600; }
+    .ghost {
+      font: inherit; font-size: 15px; font-weight: 600; color: var(--coral-dark);
+      background: var(--peach); border: none; border-radius: 14px; padding: 12px 22px; cursor: pointer;
+    }
+
+    @media (max-width: 380px) { .grid3 { gap: 8px; } .period { padding: 12px 0; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="badge">🌷 마음 쉼터</span>
+      <h1>상담 신청서</h1>
+      <p class="sub">이야기하고 싶은 것이 있다면 편하게 적어주세요.<br />선생님이 확인하고 따로 연락할게요.</p>
+    </header>
+
+    <form id="form" novalidate>
+      <div class="card">
+        <h2><span class="step">1</span> 나는 누구인가요?</h2>
+        <div class="grid3 field">
+          <div>
+            <label class="f" for="grade">학년</label>
+            <select id="grade" required><option value="">선택</option></select>
+          </div>
+          <div>
+            <label class="f" for="klass">반</label>
+            <select id="klass" required><option value="">선택</option></select>
+          </div>
+          <div>
+            <label class="f" for="number">번호</label>
+            <select id="number" required><option value="">선택</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="f" for="name">이름</label>
+          <input type="text" id="name" maxlength="20" placeholder="이름을 적어주세요" autocomplete="off" required />
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="step">2</span> 언제 만나면 좋을까요?</h2>
+        <div class="field">
+          <label class="f" for="date">희망 날짜</label>
+          <input type="date" id="date" required />
+          <p class="hint" id="dateHint">평일(월~금)만 선택할 수 있어요.</p>
+        </div>
+        <div class="field">
+          <label class="f">희망 시간</label>
+          <div class="periods" id="periods" role="group" aria-label="희망 교시"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="step">3</span> 어떤 이야기를 나누고 싶나요?</h2>
+        <textarea id="content" maxlength="1000" placeholder="예) 진로 고민이 있어요 / 친구 관계가 힘들어요 / 공부 방법이 궁금해요&#10;짧게 적어도 괜찮아요." required></textarea>
+        <div class="count"><span id="count">0</span> / 1000</div>
+      </div>
+
+      <div class="error" id="error"></div>
+      <button type="submit" class="submit" id="submit">상담 신청하기 💌</button>
+      <p class="privacy">🔒 적어준 내용은 상담 선생님만 볼 수 있어요.</p>
+    </form>
+
+    <div class="card" id="done">
+      <div class="icon">🌱</div>
+      <h2>신청이 잘 전달되었어요</h2>
+      <p class="sub">용기 내줘서 고마워요. 선생님이 확인 후 연락할게요.</p>
+      <div class="summary" id="summary"></div>
+      <button class="ghost" id="again" type="button">새로 신청하기</button>
+    </div>
+  </div>
+
+  <script>
+    // ▼ Apps Script 웹 앱 배포 URL(.../exec)을 붙여넣으세요
+    const SCRIPT_URL = "여기에_APPS_SCRIPT_웹앱_URL을_붙여넣으세요";
+
+    const $ = (id) => document.getElementById(id);
+    const DAYS = ["일", "월", "화", "수", "목", "금", "토"];
+    let period = 0;
+    let sending = false;
+
+    // 선택지 채우기
+    const fill = (sel, n, unit) => {
+      for (let i = 1; i <= n; i++) sel.add(new Option(i + unit, i));
+    };
+    fill($("grade"), 3, "학년");
+    fill($("klass"), 7, "반");
+    fill($("number"), 32, "번");
+
+    for (let i = 1; i <= 9; i++) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "period"; b.textContent = i + "교시";
+      b.setAttribute("aria-pressed", "false");
+      b.onclick = () => {
+        period = i;
+        document.querySelectorAll(".period").forEach((el) => el.setAttribute("aria-pressed", "false"));
+        b.setAttribute("aria-pressed", "true");
+        $("periods").classList.remove("invalid");
+      };
+      $("periods").appendChild(b);
+    }
+
+    // 날짜: 오늘 이후, 평일만
+    const pad = (n) => String(n).padStart(2, "0");
+    const ymd = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+    const parse = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+    $("date").min = ymd(new Date());
+    $("date").addEventListener("change", () => {
+      const v = $("date").value;
+      if (!v) return;
+      const dow = parse(v).getDay();
+      const hint = $("dateHint");
+      if (dow === 0 || dow === 6) {
+        hint.textContent = "주말은 선택할 수 없어요. 평일을 골라주세요.";
+        hint.style.color = "var(--error)";
+        $("date").classList.add("invalid");
+      } else {
+        hint.textContent = DAYS[dow] + "요일을 선택했어요.";
+        hint.style.color = "";
+        $("date").classList.remove("invalid");
+      }
+    });
+
+    $("content").addEventListener("input", () => { $("count").textContent = $("content").value.length; });
+    ["grade", "klass", "number", "name", "content"].forEach((id) =>
+      $(id).addEventListener("input", () => $(id).classList.remove("invalid"))
+    );
+
+    function showError(msg) {
+      $("error").textContent = msg;
+      $("error").style.display = "block";
+    }
+
+    function validate(data) {
+      const bad = [];
+      if (!data.grade) bad.push("grade");
+      if (!data.klass) bad.push("klass");
+      if (!data.number) bad.push("number");
+      if (!data.name) bad.push("name");
+      if (!data.date || data.date < $("date").min || [0, 6].includes(parse(data.date).getDay())) bad.push("date");
+      if (!data.period) bad.push("periods");
+      if (!data.content) bad.push("content");
+      bad.forEach((id) => $(id).classList.add("invalid"));
+      return bad;
+    }
+
+    $("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (sending) return;
+      $("error").style.display = "none";
+
+      const data = {
+        grade: $("grade").value,
+        klass: $("klass").value,
+        number: $("number").value,
+        name: $("name").value.trim(),
+        date: $("date").value,
+        period: period,
+        content: $("content").value.trim()
+      };
+
+      const bad = validate(data);
+      if (bad.length) {
+        showError("빈칸이나 잘못된 항목이 있어요. 빨갛게 표시된 곳을 확인해주세요.");
+        $(bad[0]).scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      if (!/^https:\/\/script\.google\.com\//.test(SCRIPT_URL)) {
+        showError("아직 선생님 설정이 끝나지 않았어요. (Apps Script URL 미설정)");
+        return;
+      }
+
+      sending = true;
+      $("submit").disabled = true; $("submit").textContent = "보내는 중...";
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" }, // CORS 사전요청 없이 전송
+          body: JSON.stringify(data)
+        });
+        const out = await res.json();
+        if (!out.ok) throw new Error(out.error || "저장 실패");
+        showDone(data);
+      } catch (err) {
+        showError("전송하지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요. (" + err.message + ")");
+      } finally {
+        sending = false;
+        $("submit").disabled = false; $("submit").textContent = "상담 신청하기 💌";
+      }
+    });
+
+    function showDone(d) {
+      const dt = parse(d.date);
+      const rows = [
+        ["학생", `${d.grade}학년 ${d.klass}반 ${d.number}번 ${d.name}`],
+        ["희망 날짜", `${dt.getMonth() + 1}월 ${dt.getDate()}일 (${DAYS[dt.getDay()]})`],
+        ["희망 시간", `${d.period}교시`]
+      ];
+      $("summary").innerHTML = "";
+      rows.forEach(([k, v]) => {
+        const row = document.createElement("div");
+        const b = document.createElement("b"); b.textContent = k;
+        const s = document.createElement("span"); s.textContent = v;
+        row.append(b, s); $("summary").appendChild(row);
+      });
+      $("form").style.display = "none";
+      $("done").style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    $("again").onclick = () => {
+      $("form").reset(); period = 0; $("count").textContent = "0";
+      document.querySelectorAll(".period").forEach((el) => el.setAttribute("aria-pressed", "false"));
+      $("dateHint").textContent = "평일(월~금)만 선택할 수 있어요."; $("dateHint").style.color = "";
+      $("done").style.display = "none"; $("form").style.display = "block";
+    };
+  </script>
+</body>
+</html>
